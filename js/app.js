@@ -61,18 +61,9 @@
   function refreshMainStats() {
     const id = idInput.value.trim();
     const maxHp = window.BawiboStorage.MAX_HP;
-    if (!id) {
-      const baseRank = window.BawiboStorage.getRankInfo(0);
-      mainRankBadge.innerHTML = window.BawiboStorage.getRankBadgeSvg(baseRank);
-      mainRankBadge.title = `계급: ${baseRank.name}`;
-      mainStatsBar.classList.add('hidden');
-      singleModeBtn.disabled = false;
-      singleModeBtn.classList.remove('btn-disabled-hp');
-      singleModeSub.textContent = `7연승 AI 도장깨기 (HP ${maxHp})`;
-      return;
-    }
     const stats = window.BawiboStorage.getStats(id);
     const rank = window.BawiboStorage.getRankInfo(stats.bestStreak);
+
     mainRankBadge.innerHTML = window.BawiboStorage.getRankBadgeSvg(rank);
     mainRankBadge.title = `계급: ${rank.name} (최고 ${stats.bestStreak}연승)`;
 

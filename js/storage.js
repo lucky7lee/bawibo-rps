@@ -18,8 +18,8 @@ window.BawiboStorage = (() => {
     return deviceId;
   }
 
-  function getStorageKey(playerId) {
-    return `${KEY_PREFIX}${getDeviceId()}_${playerId}`;
+  function getStorageKey() {
+    return `${KEY_PREFIX}${getDeviceId()}`;
   }
 
   function getLastPlayerId() {
@@ -41,10 +41,9 @@ window.BawiboStorage = (() => {
     };
   }
 
-  function getStats(playerId) {
-    if (!playerId) return defaultStats();
+  function getStats() {
     try {
-      const raw = localStorage.getItem(getStorageKey(playerId));
+      const raw = localStorage.getItem(getStorageKey());
       if (!raw) return defaultStats();
       const parsed = JSON.parse(raw);
       return {
@@ -61,8 +60,9 @@ window.BawiboStorage = (() => {
   }
 
   function saveStats(playerId, stats) {
-    if (!playerId) return;
-    localStorage.setItem(getStorageKey(playerId), JSON.stringify(stats));
+    const target = typeof playerId === 'object' && playerId !== null ? playerId : stats;
+    if (!target) return;
+    localStorage.setItem(getStorageKey(), JSON.stringify(target));
   }
 
   function recordResult(playerId, outcome, streakOverride = null, deductHpOnLose = false) {
