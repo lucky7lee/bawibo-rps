@@ -95,6 +95,7 @@ window.BawiboSingle = (() => {
         ui.setLeftDisplay(RPS_SVGS[leftPick], '선택 중...');
       }
       ui.setRightDisplay(RPS_SVGS[rightPick], '고민 중...');
+      window.BawiboAudio.spinTick(spinIdx);
     }, 95);
 
     // 10-second choice timer

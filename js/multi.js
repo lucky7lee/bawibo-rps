@@ -726,6 +726,9 @@ window.BawiboMulti = (() => {
       if (!oppChoice) {
         ui.setRightDisplay(RPS_SVGS[RPS_LIST[(spinIdx + 1) % 3]], '선택 중...');
       }
+      if (!myChoice || !oppChoice) {
+        window.BawiboAudio.spinTick(spinIdx);
+      }
     }, 95);
 
     choiceTimer = setInterval(() => {

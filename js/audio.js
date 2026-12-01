@@ -79,6 +79,10 @@ window.BawiboAudio = (() => {
       playTone(392, 0.08, 'triangle', 0.11, 0);
       playTone(523.25, 0.12, 'triangle', 0.14, 0.09);
     },
+    spinTick: (step = 0) => {
+      const freqs = [460, 520, 580];
+      playTone(freqs[step % 3], 0.03, 'triangle', 0.05);
+    },
     tick: (secLeft = 3) => {
       const freq = secLeft <= 1 ? 1040 : secLeft <= 2 ? 880 : secLeft <= 3 ? 740 : 600;
       const vol = secLeft <= 3 ? 0.13 : 0.06;
