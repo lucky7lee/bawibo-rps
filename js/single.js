@@ -60,7 +60,7 @@ window.BawiboSingle = (() => {
     const ai = getCurrentAI();
     const maxHp = window.BawiboStorage.MAX_HP;
     ui.setGameHeader({
-      modeLabel: `싱글 ${TARGET_STREAK}연승`,
+      modeLabel: `${currentStreak}연승`,
       playerId,
       recordText: `${window.BawiboStorage.formatRecord(stats)} · ${currentStreak}연승`,
       oppName: ai.name,
