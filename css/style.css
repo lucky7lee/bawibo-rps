@@ -282,7 +282,7 @@ html, body {
   display: block;
   width: 100%;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .id-input-group {
@@ -858,8 +858,9 @@ html, body {
     font-size: 1.4rem;
   }
   .promo-banner-img {
-    max-height: 82px;
-    object-fit: cover;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
   }
   .id-input-group {
     gap: 6px;
@@ -944,9 +945,6 @@ html, body {
   }
   .hero-rps-preview {
     display: none;
-  }
-  .promo-banner-img {
-    max-height: 68px;
   }
 }
 
