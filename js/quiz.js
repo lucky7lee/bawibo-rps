@@ -1,7 +1,23 @@
 /**
- * 100 Multiple-Choice General Knowledge Quiz Bank & 3-Stage HP Recovery Controller
+ * 100 Multiple-Choice General Knowledge Quiz Bank & 5-Stage HP Recovery Controller
+ * (2 fixed opening questions + 3 random questions from 100-question bank)
  */
 window.BawiboQuiz = (() => {
+  const TOTAL_STEPS = 5;
+
+  const FIXED_QUESTIONS = [
+    {
+      q: '가위바위보 게임 주최자의 모든 잘못의 책임은 누구에게 있는가요?',
+      options: ['전도사님', '임원 선생님', '부장 선생님', '유아부 선생님'],
+      answer: 2
+    },
+    {
+      q: '불의를 보면 항상 주먹을 불끈 쥐고, 잘 참는 사람은 누구인가요?',
+      options: ['소년 영웅 홍길동', '가위바위보 게임 주최자', '달려라 하니', '어벤져스 중 아이언맨'],
+      answer: 1
+    }
+  ];
+
   const QUIZ_BANK = [
     // 1~10: 자연 & 동물
     { q: '지구에서 가장 큰 포유류 동물은 무엇일까요?', options: ['아프리카 코끼리', '대왕고래(흰수염고래)', '기린', '하마'], answer: 1 },
@@ -127,7 +143,7 @@ window.BawiboQuiz = (() => {
   let ui = null;
   let playerId = '';
   let questions = [];
-  let currentStep = 0; // 0, 1, 2
+  let currentStep = 0; // 0..4 (5 stages)
   let answered = false;
 
   function init(uiHelpers) {
@@ -145,7 +161,7 @@ window.BawiboQuiz = (() => {
 
   function start(id) {
     playerId = id;
-    questions = pickRandomQuestions(3);
+    questions = [...FIXED_QUESTIONS, ...pickRandomQuestions(3)];
     currentStep = 0;
     answered = false;
     ui.showScreen('quiz');
@@ -162,8 +178,8 @@ window.BawiboQuiz = (() => {
     const feedbackEl = document.getElementById('quiz-feedback');
     const failActionsEl = document.getElementById('quiz-fail-actions');
 
-    stepEl.textContent = `${currentStep + 1}단계 / 3단계`;
-    progressEl.style.width = `${((currentStep + 1) / 3) * 100}%`;
+    stepEl.textContent = `${currentStep + 1}단계 / ${TOTAL_STEPS}단계`;
+    progressEl.style.width = `${((currentStep + 1) / TOTAL_STEPS) * 100}%`;
     qTextEl.textContent = item.q;
     feedbackEl.className = 'quiz-feedback hidden';
     feedbackEl.textContent = '';
@@ -201,7 +217,7 @@ window.BawiboQuiz = (() => {
     });
 
     if (selectedIdx === item.answer) {
-      if (currentStep < 2) {
+      if (currentStep < TOTAL_STEPS - 1) {
         window.BawiboAudio.quizCorrect();
         feedbackEl.className = 'quiz-feedback success';
         feedbackEl.textContent = `정답입니다! ${currentStep + 2}단계로 넘어갑니다...`;
@@ -210,13 +226,13 @@ window.BawiboQuiz = (() => {
           renderQuestion();
         }, 850);
       } else {
-        // Passed all 3 stages!
+        // Passed all 5 stages!
         window.BawiboStorage.restoreHp(playerId);
         window.BawiboAudio.hpRestore();
         feedbackEl.className = 'quiz-feedback success';
-        feedbackEl.textContent = '3단계 모두 통과! 체력(HP) 5개가 완전히 회복되었습니다!';
+        feedbackEl.textContent = '5단계 모두 통과! 체력(HP) 5개가 완전히 회복되었습니다!';
         setTimeout(() => {
-          ui.toast('퀴즈 3단계 통과! 체력(HP)이 5개로 회복되었습니다!', 'success');
+          ui.toast('퀴즈 5단계 통과! 체력(HP)이 5개로 회복되었습니다!', 'success');
           ui.showScreen('main');
         }, 1200);
       }

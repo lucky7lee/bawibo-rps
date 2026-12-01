@@ -1230,7 +1230,7 @@ html, body {
 
 .quiz-progress-fill {
   height: 100%;
-  width: 33.33%;
+  width: 20%;
   background: linear-gradient(90deg, #ffd43b, #20c997);
   border-radius: 999px;
   transition: width 0.3s ease;
