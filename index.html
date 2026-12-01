@@ -187,34 +187,42 @@
 
     <!-- ==================== 4. GAME ARENA SCREEN (SINGLE & MULTI) ==================== -->
     <section id="screen-game" class="screen">
-      <!-- Top Status Bar -->
-      <header class="game-top-bar">
-        <div class="gt-player-info">
-          <div class="gt-id-row">
-            <span class="gt-badge" id="game-mode-badge">싱글</span>
-            <span id="game-rank-badge" class="inline-rank-badge"></span>
-            <strong id="game-player-id">-</strong>
+      <!-- Top Control, HP & Status Bar -->
+      <header class="game-header-wrap">
+        <div class="game-ctrl-bar">
+          <div class="gt-controls-left">
+            <button id="btn-game-exit" class="btn btn-danger-outline btn-exit-lg">← 나가기</button>
+            <button id="btn-sound-toggle-game" class="icon-btn-md" title="사운드" aria-label="사운드 토글">🔊</button>
           </div>
-          <div class="gt-record" id="game-record-text">0승 0패 0무 · 0연승</div>
-        </div>
-
-        <div class="gt-timer-wrap">
-          <div class="timer-circle" id="game-timer-circle">
-            <span id="game-timer-text">10</span>
-          </div>
-          <div class="timer-bar-bg">
-            <div id="game-timer-bar" class="timer-bar-fill"></div>
+          <div id="game-hp-bar" class="game-hp-bar">
+            <div id="game-hp-hearts" class="hp-hearts" aria-label="남은 체력"></div>
+            <span id="game-hp-text" class="hp-num-badge">10/10</span>
           </div>
         </div>
 
-        <div class="gt-opponent-info">
-          <div class="gt-opp-name" id="game-opp-name">상대</div>
-          <div class="gt-opp-sub" id="game-opp-sub">1연승 도전</div>
-        </div>
+        <div class="game-top-bar">
+          <div class="gt-player-info">
+            <div class="gt-id-row">
+              <span class="gt-badge" id="game-mode-badge">싱글</span>
+              <span id="game-rank-badge" class="inline-rank-badge"></span>
+              <strong id="game-player-id" class="gt-player-name">-</strong>
+            </div>
+            <div class="gt-record" id="game-record-text">0승 0패 0무 · 0연승</div>
+          </div>
 
-        <div class="gt-controls">
-          <button id="btn-sound-toggle-game" class="icon-btn-sm" title="사운드" aria-label="사운드 토글">🔊</button>
-          <button id="btn-game-exit" class="btn btn-ghost btn-xs">나가기</button>
+          <div class="gt-timer-wrap">
+            <div class="timer-circle" id="game-timer-circle">
+              <span id="game-timer-text">10</span>
+            </div>
+            <div class="timer-bar-bg">
+              <div id="game-timer-bar" class="timer-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="gt-opponent-info">
+            <div class="gt-opp-name" id="game-opp-name">상대</div>
+            <div class="gt-opp-sub" id="game-opp-sub">1연승 도전</div>
+          </div>
         </div>
       </header>
 

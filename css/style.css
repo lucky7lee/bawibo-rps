@@ -481,36 +481,162 @@ html, body {
 }
 
 /* ==================== 4. GAME ARENA SCREEN ==================== */
-.game-top-bar {
+.game-header-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.game-ctrl-bar {
   background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gt-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-exit-lg {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border-radius: 10px;
+}
+
+.icon-btn-md {
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-btn-md:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.game-hp-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(11, 16, 32, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+.hp-hearts {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.hp-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.hp-heart svg {
+  width: 16px;
+  height: 16px;
+}
+.hp-heart.alive svg {
+  fill: #ff4d6d;
+  filter: drop-shadow(0 0 4px rgba(255, 77, 109, 0.55));
+}
+.hp-heart.lost svg {
+  fill: rgba(255, 255, 255, 0.15);
+  transform: scale(0.85);
+}
+.hp-heart.alive.low svg {
+  animation: heartBeat 0.65s infinite alternate;
+}
+
+@keyframes heartBeat {
+  from { transform: scale(1); }
+  to { transform: scale(1.18); }
+}
+
+.hp-num-badge {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #ff8fa3;
+  min-width: 34px;
+  text-align: right;
+}
+.hp-num-badge.hp-zero {
+  color: var(--accent-danger);
+}
+
+.game-top-bar {
+  background: linear-gradient(160deg, rgba(24, 33, 62, 0.96), rgba(16, 23, 45, 0.98));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 10px 14px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
 }
 
-.gt-player-info { display: flex; flex-direction: column; gap: 2px; }
-.gt-id-row { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+.gt-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.gt-id-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.94rem;
+  min-width: 0;
+}
+.gt-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .gt-badge {
   background: var(--accent-primary);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 6px;
+  flex-shrink: 0;
 }
-.gt-record { font-size: 0.78rem; color: var(--text-muted); }
+.gt-record {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .gt-timer-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 72px;
+  min-width: 64px;
 }
 
 .timer-circle {
@@ -523,6 +649,7 @@ html, body {
   justify-content: center;
   font-weight: 900;
   font-size: 1.1rem;
+  background: rgba(11, 16, 32, 0.55);
 }
 .timer-circle.urgent {
   border-color: var(--accent-danger);
@@ -554,12 +681,23 @@ html, body {
   text-align: right;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
-.gt-opp-name { font-weight: 800; font-size: 0.95rem; }
-.gt-opp-sub { font-size: 0.78rem; color: var(--accent-gold); }
-
-.gt-controls { display: flex; align-items: center; gap: 6px; }
+.gt-opp-name {
+  font-weight: 800;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gt-opp-sub {
+  font-size: 0.75rem;
+  color: var(--accent-gold);
+  line-height: 1.25;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
 /* Center Arena */
 .arena-center {
@@ -830,32 +968,32 @@ html, body {
 /* ==================== RESPONSIVE MOBILE ==================== */
 @media (max-width: 600px) {
   .app-shell {
-    padding: 8px;
+    padding: 6px;
   }
   .main-card {
-    padding: 16px 14px;
-    gap: 11px;
+    padding: 12px 12px;
+    gap: 7px;
   }
   .brand-badge {
-    font-size: 0.66rem;
-    padding: 3px 10px;
-    margin-bottom: 5px;
+    font-size: 0.62rem;
+    padding: 2px 9px;
+    margin-bottom: 3px;
   }
   .brand-title {
-    font-size: 1.65rem;
+    font-size: 1.45rem;
   }
   .brand-subtitle {
-    font-size: 0.82rem;
-    margin-top: 3px;
+    font-size: 0.78rem;
+    margin-top: 2px;
   }
   .hero-rps-preview {
-    gap: 10px;
+    gap: 8px;
   }
   .preview-chip {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    font-size: 1.4rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 1.15rem;
   }
   .promo-banner-img {
     width: 100%;
@@ -863,70 +1001,114 @@ html, body {
     object-fit: contain;
   }
   .id-input-group {
-    gap: 6px;
+    gap: 5px;
   }
   .input-label {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
   }
   .text-input {
-    padding: 10px 12px;
-    font-size: 0.94rem;
+    padding: 9px 11px;
+    font-size: 0.9rem;
   }
   .rank-badge-box, .icon-btn {
-    width: 42px;
-    height: 42px;
+    width: 39px;
+    height: 39px;
   }
   .stats-summary {
-    gap: 6px;
+    gap: 5px;
   }
   .stat-pill {
-    padding: 4px 10px;
-    font-size: 0.78rem;
+    padding: 3px 9px;
+    font-size: 0.74rem;
   }
   .menu-buttons {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 7px;
   }
   .menu-buttons .btn-lg {
-    padding: 11px 10px;
-    gap: 8px;
+    padding: 9px 9px;
+    gap: 7px;
   }
   .menu-buttons .btn-icon {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
   }
   .menu-buttons .btn-text strong {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
   .menu-buttons .btn-text small {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
   .btn-quiz {
-    padding: 11px 14px;
-    gap: 10px;
+    padding: 9px 12px;
+    gap: 9px;
   }
   .btn-quiz .btn-icon {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
   }
   .btn-quiz .btn-text strong {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
   .btn-quiz .btn-text small {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
   .main-footer {
-    font-size: 0.78rem;
-    padding-top: 4px;
+    font-size: 0.74rem;
+    padding-top: 3px;
+  }
+
+  .game-ctrl-bar {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .btn-exit-lg {
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+  .icon-btn-md {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+  .game-hp-bar {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+  .hp-hearts {
+    gap: 2px;
+  }
+  .hp-heart svg {
+    width: 12px;
+    height: 12px;
+  }
+  .hp-num-badge {
+    font-size: 0.74rem;
+    min-width: 30px;
   }
   .game-top-bar {
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-rows: auto auto;
+    padding: 8px 10px;
+    gap: 8px;
   }
-  .gt-controls {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding-top: 6px;
+  .gt-id-row {
+    font-size: 0.84rem;
   }
+  .gt-record {
+    font-size: 0.7rem;
+  }
+  .gt-timer-wrap {
+    min-width: 52px;
+  }
+  .timer-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 0.96rem;
+  }
+  .gt-opp-name {
+    font-size: 0.82rem;
+  }
+  .gt-opp-sub {
+    font-size: 0.68rem;
+  }
+
   .arena-center {
     padding: 16px 8px;
     gap: 6px;
@@ -940,8 +1122,8 @@ html, body {
 
 @media (max-height: 700px) and (max-width: 600px) {
   .main-card {
-    padding: 12px 12px;
-    gap: 8px;
+    padding: 10px 10px;
+    gap: 5px;
   }
   .hero-rps-preview {
     display: none;

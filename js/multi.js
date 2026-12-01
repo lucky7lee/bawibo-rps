@@ -697,7 +697,8 @@ window.BawiboMulti = (() => {
       oppName: peerPlayerId || '상대방',
       oppSub: `라운드 ${roundId}`,
       oppAvatarSvg: '',
-      timeLeft: choiceLeft
+      timeLeft: choiceLeft,
+      hp: null
     });
   }
 

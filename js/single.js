@@ -62,11 +62,13 @@ window.BawiboSingle = (() => {
     ui.setGameHeader({
       modeLabel: `싱글 ${TARGET_STREAK}연승`,
       playerId,
-      recordText: `❤️ HP ${stats.hp}/${maxHp} · ${window.BawiboStorage.formatRecord(stats)} · ${currentStreak}연승`,
+      recordText: `${window.BawiboStorage.formatRecord(stats)} · ${currentStreak}연승`,
       oppName: ai.name,
       oppSub: `${ai.stage}연승 도전 (${ai.title})`,
       oppAvatarSvg: ai.avatarSvg,
-      timeLeft
+      timeLeft,
+      hp: stats.hp,
+      maxHp
     });
   }
 
