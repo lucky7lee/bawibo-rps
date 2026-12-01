@@ -346,9 +346,7 @@
       document.getElementById('multi-post-menu').classList.toggle('hidden', which !== 'multi-post');
       if (which === 'single-lose') {
         const retryBtn = document.getElementById('btn-single-retry');
-        const quizBtn = document.getElementById('btn-single-quiz');
         retryBtn.classList.toggle('hidden', Boolean(opts.hpZero));
-        quizBtn.classList.toggle('hidden', !opts.hpZero);
       }
     },
 
@@ -524,17 +522,6 @@
   document.getElementById('btn-single-retry').addEventListener('click', () => {
     window.BawiboAudio.click();
     window.BawiboSingle.retryFromStart();
-  });
-  document.getElementById('btn-single-quiz').addEventListener('click', () => {
-    window.BawiboAudio.click();
-    window.BawiboSingle.stop();
-    const id = idInput.value.trim();
-    if (id) {
-      currentMode = 'quiz';
-      window.BawiboQuiz.start(id);
-    } else {
-      showScreen('main');
-    }
   });
   document.getElementById('btn-single-home').addEventListener('click', () => {
     window.BawiboAudio.click();
