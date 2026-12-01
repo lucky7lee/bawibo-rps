@@ -214,9 +214,9 @@ window.BawiboQuiz = (() => {
         window.BawiboStorage.restoreHp(playerId);
         window.BawiboAudio.hpRestore();
         feedbackEl.className = 'quiz-feedback success';
-        feedbackEl.textContent = '3단계 모두 통과! 체력(HP) 10개가 완전히 회복되었습니다!';
+        feedbackEl.textContent = '3단계 모두 통과! 체력(HP) 5개가 완전히 회복되었습니다!';
         setTimeout(() => {
-          ui.toast('퀴즈 3단계 통과! 체력(HP)이 10개로 회복되었습니다!', 'success');
+          ui.toast('퀴즈 3단계 통과! 체력(HP)이 5개로 회복되었습니다!', 'success');
           ui.showScreen('main');
         }, 1200);
       }

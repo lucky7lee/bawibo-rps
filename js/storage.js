@@ -1,8 +1,8 @@
 /**
- * Player stats, HP (10 lives), rank persistence, and device-based identification in localStorage.
+ * Player stats, HP (5 lives), rank persistence, and device-based identification in localStorage.
  */
 window.BawiboStorage = (() => {
-  const MAX_HP = 10;
+  const MAX_HP = 5;
   const DEVICE_ID_KEY = 'bawibo_device_id_v1';
   const KEY_PREFIX = 'bawibo_stats_v2_';
   const LAST_ID_KEY = 'bawibo_last_player_id_v1';

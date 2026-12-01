@@ -1,5 +1,5 @@
 /**
- * Single-Player 7-Win Streak Mode with 10 HP (Lives)
+ * Single-Player 7-Win Streak Mode with 5 HP (Lives)
  */
 window.BawiboSingle = (() => {
   const { RPS_LIST, RPS_LABELS, RPS_SVGS, AI_CHARACTERS, judgeRPS } = window.BawiboAssets;
