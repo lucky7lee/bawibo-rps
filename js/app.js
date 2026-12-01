@@ -164,7 +164,7 @@
       });
     },
 
-    updateWaitingRoom({ title, playerId, hostName, guestName, isHost, bothReady, autoLeft }) {
+    updateWaitingRoom({ title, playerId, hostName, guestName, isHost, bothJoined, guestReady, autoLeft }) {
       document.getElementById('room-header-title').textContent = title;
       document.getElementById('room-player-id').textContent = playerId;
       document.getElementById('room-host-name').textContent = hostName || '-';
@@ -181,18 +181,45 @@
       const countdownBox = document.getElementById('room-countdown-box');
       const waitingMsg = document.getElementById('room-waiting-msg');
       const startBtn = document.getElementById('btn-room-start');
+      const readyBtn = document.getElementById('btn-room-ready');
 
-      if (bothReady) {
-        countdownBox.classList.remove('hidden');
-        document.getElementById('room-auto-timer').textContent = autoLeft;
-        waitingMsg.textContent = isHost
-          ? '게임 시작 버튼을 누르거나 30초 후 자동 시작됩니다.'
-          : '방장이 게임을 시작하거나 30초 후 자동 시작됩니다.';
-        startBtn.classList.toggle('hidden', !isHost);
-      } else {
+      if (!bothJoined) {
         countdownBox.classList.add('hidden');
         waitingMsg.textContent = '다른 플레이어가 입장할 때까지 기다리고 있습니다...';
         startBtn.classList.add('hidden');
+        readyBtn.classList.add('hidden');
+        return;
+      }
+
+      if (!guestReady) {
+        countdownBox.classList.add('hidden');
+        if (isHost) {
+          waitingMsg.textContent = "참가자가 '게임 준비 완료'를 누르면 게임 시작 버튼이 활성화됩니다.";
+          startBtn.classList.remove('hidden');
+          startBtn.disabled = true;
+          readyBtn.classList.add('hidden');
+        } else {
+          waitingMsg.textContent = "방에 입장했습니다! '게임 준비 완료' 버튼을 눌러주세요.";
+          startBtn.classList.add('hidden');
+          readyBtn.classList.remove('hidden');
+          readyBtn.disabled = false;
+          readyBtn.textContent = '게임 준비 완료';
+        }
+      } else {
+        countdownBox.classList.remove('hidden');
+        document.getElementById('room-auto-timer').textContent = autoLeft;
+        if (isHost) {
+          waitingMsg.textContent = '참가자 준비 완료! 게임 시작 버튼을 누르거나 30초 후 자동 시작됩니다.';
+          startBtn.classList.remove('hidden');
+          startBtn.disabled = false;
+          readyBtn.classList.add('hidden');
+        } else {
+          waitingMsg.textContent = '준비 완료! 방장이 게임을 시작하거나 30초 후 자동 시작됩니다.';
+          startBtn.classList.add('hidden');
+          readyBtn.classList.remove('hidden');
+          readyBtn.disabled = true;
+          readyBtn.textContent = '준비 완료됨';
+        }
       }
     },
 
@@ -306,20 +333,26 @@
       }
     },
 
-    updateMultiPostTimer(sec, ready) {
-      const timerEl = document.getElementById('multi-post-timer');
+    updateMultiPostState(myReady, oppReady) {
       const statusEl = document.getElementById('multi-post-status');
       const rematchBtn = document.getElementById('btn-multi-rematch');
-      if (ready) {
-        statusEl.innerHTML = `다시하기 준비 완료! (<strong id="multi-post-timer">${sec}</strong>초 후 자동 시작)`;
+      if (myReady && oppReady) {
+        statusEl.textContent = '양쪽 모두 재대결을 선택했습니다! 대기방으로 이동합니다...';
         rematchBtn.disabled = true;
-        rematchBtn.textContent = '준비 완료';
-      } else {
-        statusEl.innerHTML = `계속하시겠습니까? (<strong id="multi-post-timer">${sec}</strong>초 후 자동 시작)`;
+        rematchBtn.textContent = '재대결 준비 완료';
+      } else if (myReady) {
+        statusEl.textContent = '재대결 선택 완료! 상대방의 선택을 기다리는 중...';
+        rematchBtn.disabled = true;
+        rematchBtn.textContent = '상대 대기 중';
+      } else if (oppReady) {
+        statusEl.textContent = '상대방이 재대결을 원합니다! 재대결 또는 대기실로 돌아가기를 선택하세요.';
         rematchBtn.disabled = false;
-        rematchBtn.textContent = '다시하기';
+        rematchBtn.textContent = '재대결';
+      } else {
+        statusEl.textContent = '재대결 또는 대기실로 돌아가기를 선택해 주세요.';
+        rematchBtn.disabled = false;
+        rematchBtn.textContent = '재대결';
       }
-      if (timerEl) timerEl.textContent = Math.max(0, sec);
     },
 
     showChampionScreen(playerId) {
@@ -550,6 +583,11 @@
 
   document.getElementById('btn-room-leave').addEventListener('click', () => {
     window.BawiboMulti.leaveWaitingRoom(false);
+  });
+
+  document.getElementById('btn-room-ready').addEventListener('click', () => {
+    window.BawiboAudio.click();
+    window.BawiboMulti.guestSetReady();
   });
 
   document.getElementById('btn-room-start').addEventListener('click', () => {

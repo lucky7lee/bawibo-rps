@@ -1,6 +1,7 @@
 /**
- * Multiplayer Mode: Lobby, Room (30s auto-start), Real-Time RPS,
- * 10s Choice & Rematch Timers, and Abnormal Disconnect Penalty/Forfeit Win.
+ * Multiplayer Mode: Lobby, Room (Guest Ready -> Host Start / 30s Auto-Start),
+ * Real-Time RPS, Rematch -> Waiting Room, Abrupt Disconnect Penalty/Forfeit Win,
+ * Heartbeat & Error Recovery.
  */
 window.BawiboMulti = (() => {
   const { RPS_LIST, RPS_LABELS, RPS_SVGS, judgeRPS } = window.BawiboAssets;
@@ -24,18 +25,22 @@ window.BawiboMulti = (() => {
   let rooms = new Map(); // roomId -> roomObj
   let currentRoom = null;
   let isHost = false;
+  let guestReady = false;
   let peerClientId = null;
   let peerPlayerId = null;
+  let lastPeerActivity = 0;
+  let abruptPenaltyApplied = false;
 
   // Timers
   let roomAutoStartTimer = null;
   let roomAutoLeft = 30;
+  let joinTimeoutTimer = null;
+  let heartbeatTimer = null;
+  let roomKeepAliveTimer = null;
   let spinTimer = null;
   let choiceTimer = null;
   let choiceLeft = 10;
   let graceTimer = null;
-  let postTimer = null;
-  let postLeft = 10;
 
   // Round state
   let roundId = 0;
@@ -70,13 +75,20 @@ window.BawiboMulti = (() => {
     };
   }
 
+  function applyAbruptLossOnce() {
+    if (abruptPenaltyApplied) return;
+    abruptPenaltyApplied = true;
+    if (playerId) {
+      window.BawiboStorage.recordResult(playerId, 'lose');
+    }
+  }
+
   function setupUnloadHandlers() {
     const onAbruptExit = () => {
-      if (state === 'playing' || state === 'post_round') {
-        // Record 1 loss unconditionally for abnormal exit (tab close, refresh, back button)
-        if (playerId) {
-          window.BawiboStorage.recordResult(playerId, 'lose');
-        }
+      if (state === 'playing') {
+        applyAbruptLossOnce();
+        sendAbruptLeaveSync();
+      } else if (state === 'post_round') {
         sendAbruptLeaveSync();
       } else if (state === 'room_waiting' && currentRoom) {
         sendRoomEvent({ type: 'waiting_leave', fromClientId: clientId, fromPlayerId: playerId });
@@ -87,10 +99,13 @@ window.BawiboMulti = (() => {
     window.addEventListener('beforeunload', onAbruptExit);
     window.addEventListener('pagehide', onAbruptExit);
     window.addEventListener('popstate', () => {
-      if (state === 'playing' || state === 'post_round') {
-        onAbruptExit();
+      if (state === 'playing') {
+        applyAbruptLossOnce();
+        sendAbruptLeaveSync();
         ui.toast('게임 중 뒤로가기로 인해 1패가 기록되었습니다.', 'error');
         returnToLobby();
+      } else if (state === 'post_round') {
+        chooseQuit();
       } else if (state === 'room_waiting') {
         leaveWaitingRoom(true);
       }
@@ -185,6 +200,9 @@ window.BawiboMulti = (() => {
         if (mqttConnected) {
           mqttConnected = false;
           ui.setConnStatus('local', '로컬 탭 모드');
+          if (state === 'playing') {
+            ui.toast('네트워크 연결이 불안정합니다. 로컬 모드로 전환되었습니다.', 'warn');
+          }
         }
       });
     };
@@ -252,8 +270,7 @@ window.BawiboMulti = (() => {
     if (!roomObj) {
       rooms.delete(roomId);
     } else {
-      // Ignore stale rooms older than 10 minutes
-      if (Date.now() - roomObj.updatedAt > 10 * 60 * 1000) {
+      if (Date.now() - roomObj.updatedAt > 5 * 60 * 1000) {
         rooms.delete(roomId);
       } else {
         rooms.set(roomId, roomObj);
@@ -266,7 +283,7 @@ window.BawiboMulti = (() => {
 
   function renderRoomList() {
     const list = Array.from(rooms.values())
-      .filter(r => Date.now() - r.updatedAt < 10 * 60 * 1000)
+      .filter((r) => Date.now() - r.updatedAt < 5 * 60 * 1000)
       .sort((a, b) => b.updatedAt - a.updatedAt);
     ui.renderLobbyRooms(list, (roomId) => joinRoom(roomId));
   }
@@ -279,6 +296,8 @@ window.BawiboMulti = (() => {
     peerClientId = null;
     peerPlayerId = null;
     isHost = false;
+    guestReady = false;
+    abruptPenaltyApplied = false;
 
     connectTransport();
     const stats = window.BawiboStorage.getStats(playerId);
@@ -293,6 +312,32 @@ window.BawiboMulti = (() => {
     state = 'idle';
     currentRoom = null;
     ui.showScreen('main');
+  }
+
+  function startHeartbeatAndKeepAlive() {
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    if (roomKeepAliveTimer) clearInterval(roomKeepAliveTimer);
+    lastPeerActivity = Date.now();
+
+    heartbeatTimer = setInterval(() => {
+      if (!currentRoom) return;
+      if (peerClientId) {
+        sendRoomEvent({ type: 'ping', fromClientId: clientId });
+        // Detect unresponsive peer during active gameplay (14s timeout)
+        if (state === 'playing' && Date.now() - lastPeerActivity > 14000) {
+          handlePeerDisconnected();
+        }
+      }
+    }, 4000);
+
+    if (isHost) {
+      roomKeepAliveTimer = setInterval(() => {
+        if (isHost && currentRoom && state === 'room_waiting') {
+          currentRoom.updatedAt = Date.now();
+          publishRoomMeta(currentRoom.roomId, currentRoom);
+        }
+      }, 20000);
+    }
   }
 
   function createRoom(titleInput) {
@@ -311,12 +356,15 @@ window.BawiboMulti = (() => {
 
     currentRoom = roomObj;
     isHost = true;
+    guestReady = false;
     peerClientId = null;
     peerPlayerId = null;
+    abruptPenaltyApplied = false;
     state = 'room_waiting';
 
     subscribeRoom(roomId);
     publishRoomMeta(roomId, roomObj);
+    startHeartbeatAndKeepAlive();
     enterWaitingRoomUI();
   }
 
@@ -329,13 +377,16 @@ window.BawiboMulti = (() => {
     }
     if (room.guestClientId || room.status !== 'waiting') {
       ui.toast('이미 인원이 찼거나 게임 중인 방입니다.', 'warn');
+      renderRoomList();
       return;
     }
 
     currentRoom = { ...room };
     isHost = false;
+    guestReady = false;
     peerClientId = room.hostClientId;
     peerPlayerId = room.hostId;
+    abruptPenaltyApplied = false;
     state = 'room_waiting';
 
     subscribeRoom(roomId);
@@ -345,7 +396,16 @@ window.BawiboMulti = (() => {
       fromClientId: clientId,
       fromPlayerId: playerId
     });
+    startHeartbeatAndKeepAlive();
     enterWaitingRoomUI();
+
+    if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
+    joinTimeoutTimer = setTimeout(() => {
+      if (state === 'room_waiting' && !isHost && (!currentRoom || !currentRoom.guestClientId)) {
+        ui.toast('방장의 응답이 없어 대기실로 돌아갑니다.', 'warn');
+        returnToLobby();
+      }
+    }, 5000);
   }
 
   function enterWaitingRoomUI() {
@@ -356,9 +416,23 @@ window.BawiboMulti = (() => {
       hostName: currentRoom.hostId,
       guestName: currentRoom.guestId,
       isHost,
-      bothReady: Boolean(currentRoom.hostId && currentRoom.guestId),
-      autoLeft: 30
+      bothJoined: Boolean(currentRoom.hostId && currentRoom.guestId),
+      guestReady,
+      autoLeft: roomAutoLeft
     });
+  }
+
+  function guestSetReady() {
+    if (isHost || state !== 'room_waiting' || !currentRoom || guestReady) return;
+    guestReady = true;
+    window.BawiboAudio.roomJoin();
+    sendRoomEvent({
+      type: 'guest_ready',
+      fromClientId: clientId,
+      fromPlayerId: playerId
+    });
+    enterWaitingRoomUI();
+    startRoomAutoTimer();
   }
 
   function startRoomAutoTimer() {
@@ -366,13 +440,16 @@ window.BawiboMulti = (() => {
     roomAutoLeft = 30;
     ui.updateRoomCountdown(roomAutoLeft);
     roomAutoStartTimer = setInterval(() => {
-      if (state !== 'room_waiting') {
+      if (state !== 'room_waiting' || !guestReady) {
         clearInterval(roomAutoStartTimer);
         roomAutoStartTimer = null;
         return;
       }
       roomAutoLeft -= 1;
       ui.updateRoomCountdown(roomAutoLeft);
+      if (roomAutoLeft <= 5 && roomAutoLeft > 0) {
+        window.BawiboAudio.tick(roomAutoLeft);
+      }
       if (roomAutoLeft <= 0) {
         clearInterval(roomAutoStartTimer);
         roomAutoStartTimer = null;
@@ -384,18 +461,19 @@ window.BawiboMulti = (() => {
   }
 
   function hostStartGame() {
-    if (!isHost || state !== 'room_waiting' || !currentRoom || !currentRoom.guestClientId) return;
+    if (!isHost || state !== 'room_waiting' || !currentRoom || !currentRoom.guestClientId || !guestReady) return;
     if (roomAutoStartTimer) { clearInterval(roomAutoStartTimer); roomAutoStartTimer = null; }
     currentRoom.status = 'playing';
     currentRoom.updatedAt = Date.now();
     publishRoomMeta(currentRoom.roomId, currentRoom);
+    const nextRound = (roundId || 0) + 1;
     sendRoomEvent({
       type: 'start_game',
       fromClientId: clientId,
       fromPlayerId: playerId,
-      roundId: 1
+      roundId: nextRound
     });
-    beginGame(1);
+    beginGame(nextRound);
   }
 
   function leaveWaitingRoom(silent = false) {
@@ -418,8 +496,13 @@ window.BawiboMulti = (() => {
 
   function handleRoomEvent(evt) {
     if (!evt || !currentRoom) return;
+    lastPeerActivity = Date.now();
 
     switch (evt.type) {
+      case 'ping': {
+        break;
+      }
+
       case 'join_request': {
         if (!isHost || state !== 'room_waiting') return;
         if (currentRoom.guestClientId && currentRoom.guestClientId !== evt.fromClientId) {
@@ -429,6 +512,7 @@ window.BawiboMulti = (() => {
         currentRoom.guestClientId = evt.fromClientId;
         currentRoom.guestId = evt.fromPlayerId;
         currentRoom.updatedAt = Date.now();
+        guestReady = false;
         peerClientId = evt.fromClientId;
         peerPlayerId = evt.fromPlayerId;
         subscribePeerPresence(peerClientId);
@@ -440,26 +524,39 @@ window.BawiboMulti = (() => {
           targetClientId: evt.fromClientId,
           room: currentRoom
         });
+        window.BawiboAudio.roomJoin();
         enterWaitingRoomUI();
-        startRoomAutoTimer();
         break;
       }
 
       case 'join_accepted': {
         if (isHost || evt.targetClientId !== clientId) return;
+        if (joinTimeoutTimer) { clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
         currentRoom = evt.room;
+        guestReady = false;
         peerClientId = currentRoom.hostClientId;
         peerPlayerId = currentRoom.hostId;
+        window.BawiboAudio.roomJoin();
         enterWaitingRoomUI();
-        startRoomAutoTimer();
         break;
       }
 
       case 'join_rejected': {
         if (evt.targetClientId === clientId) {
+          if (joinTimeoutTimer) { clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
           ui.toast('방이 이미 꽉 찼습니다.', 'warn');
           returnToLobby();
         }
+        break;
+      }
+
+      case 'guest_ready': {
+        if (!isHost || state !== 'room_waiting' || evt.fromClientId !== peerClientId) return;
+        guestReady = true;
+        window.BawiboAudio.roomJoin();
+        ui.toast(`${peerPlayerId || '상대방'}님이 게임 준비를 완료했습니다!`, 'success');
+        enterWaitingRoomUI();
+        startRoomAutoTimer();
         break;
       }
 
@@ -499,17 +596,18 @@ window.BawiboMulti = (() => {
       case 'rematch_ready': {
         if (state !== 'post_round' || evt.roundId !== roundId) return;
         oppRematchReady = true;
+        ui.updateMultiPostState(myRematchReady, oppRematchReady);
         if (myRematchReady && oppRematchReady) {
-          startNextRound();
+          returnToWaitingRoomForRematch();
         } else {
-          ui.toast(`${peerPlayerId}님이 다시하기를 선택했습니다.`, 'success');
+          ui.toast(`${peerPlayerId}님이 재대결을 선택했습니다.`, 'success');
         }
         break;
       }
 
       case 'quit_normal': {
         if (state === 'playing' || state === 'post_round') {
-          ui.toast(`${peerPlayerId || '상대방'}님이 그만하기를 선택해 대기실로 이동합니다.`, 'warn');
+          ui.toast(`${peerPlayerId || '상대방'}님이 대기실로 돌아가기를 선택해 대기실로 이동합니다.`, 'info');
           cleanupRoomIfHost();
           returnToLobby();
         }
@@ -528,14 +626,31 @@ window.BawiboMulti = (() => {
       ui.toast('상대방의 연결이 끊어져 대기실로 이동합니다.', 'warn');
       cleanupRoomIfHost();
       returnToLobby();
-    } else if (state === 'playing' || state === 'post_round') {
+    } else if (state === 'playing') {
       // Remaining player gets 1 win unconditionally and returns to lobby
       window.BawiboStorage.recordResult(playerId, 'win');
       window.BawiboAudio.win();
       ui.toast(`${peerPlayerId || '상대방'}님이 게임 중 나가서 부전승(1승)을 획득했습니다!`, 'success');
       cleanupRoomIfHost();
       returnToLobby();
+    } else if (state === 'post_round') {
+      ui.toast(`${peerPlayerId || '상대방'}님이 방을 떠나 대기실로 이동합니다.`, 'warn');
+      cleanupRoomIfHost();
+      returnToLobby();
     }
+  }
+
+  function returnToWaitingRoomForRematch() {
+    clearRoundTimers();
+    state = 'room_waiting';
+    guestReady = true; // Both agreed to rematch -> host's Start button is immediately enabled + 30s auto-start
+    if (isHost && currentRoom) {
+      currentRoom.status = 'waiting';
+      currentRoom.updatedAt = Date.now();
+      publishRoomMeta(currentRoom.roomId, currentRoom);
+    }
+    enterWaitingRoomUI();
+    startRoomAutoTimer();
   }
 
   function returnToLobby() {
@@ -545,20 +660,30 @@ window.BawiboMulti = (() => {
     peerClientId = null;
     peerPlayerId = null;
     isHost = false;
+    guestReady = false;
+    roundId = 0;
     enterLobby(playerId);
   }
 
-  function clearAllTimers() {
-    if (roomAutoStartTimer) { clearInterval(roomAutoStartTimer); roomAutoStartTimer = null; }
+  function clearRoundTimers() {
     if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
     if (choiceTimer) { clearInterval(choiceTimer); choiceTimer = null; }
     if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
-    if (postTimer) { clearInterval(postTimer); postTimer = null; }
+  }
+
+  function clearAllTimers() {
+    clearRoundTimers();
+    if (roomAutoStartTimer) { clearInterval(roomAutoStartTimer); roomAutoStartTimer = null; }
+    if (joinTimeoutTimer) { clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    if (roomKeepAliveTimer) { clearInterval(roomKeepAliveTimer); roomKeepAliveTimer = null; }
   }
 
   function beginGame(rId) {
     state = 'playing';
     roundId = rId;
+    abruptPenaltyApplied = false;
+    lastPeerActivity = Date.now();
     ui.showScreen('game');
     startRound();
   }
@@ -577,7 +702,7 @@ window.BawiboMulti = (() => {
   }
 
   function startRound() {
-    clearAllTimers();
+    clearRoundTimers();
     state = 'playing';
     myChoice = null;
     oppChoice = null;
@@ -589,6 +714,7 @@ window.BawiboMulti = (() => {
     updateGameHeader();
     ui.resetArenaForRound(playerId, peerPlayerId || '상대방');
     ui.showBottomMenu('rps');
+    window.BawiboAudio.roundStart();
 
     let spinIdx = 0;
     spinTimer = setInterval(() => {
@@ -610,10 +736,9 @@ window.BawiboMulti = (() => {
         choiceTimer = null;
         if (!roundResolved) {
           ui.disableRpsButtons(true);
-          // Small grace window for in-flight peer message
           graceTimer = setTimeout(() => {
             if (!roundResolved) resolveRound();
-          }, 700);
+          }, 900);
         }
       }
     }, 1000);
@@ -643,7 +768,7 @@ window.BawiboMulti = (() => {
   function resolveRound() {
     if (roundResolved) return;
     roundResolved = true;
-    clearAllTimers();
+    clearRoundTimers();
     state = 'post_round';
 
     const timeoutSvg = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#2b1929" stroke="#ff5c7a" stroke-width="4"/><text x="60" y="72" text-anchor="middle" font-size="40">⏰</text></svg>`;
@@ -685,26 +810,15 @@ window.BawiboMulti = (() => {
   }
 
   function startPostRoundMenu() {
-    postLeft = 10;
     ui.showBottomMenu('multi-post');
-    ui.updateMultiPostTimer(postLeft, false);
-
-    postTimer = setInterval(() => {
-      postLeft -= 1;
-      ui.updateMultiPostTimer(postLeft, myRematchReady);
-      if (postLeft <= 0) {
-        clearInterval(postTimer);
-        postTimer = null;
-        startNextRound();
-      }
-    }, 1000);
+    ui.updateMultiPostState(myRematchReady, oppRematchReady);
   }
 
   function chooseRematch() {
     if (state !== 'post_round' || myRematchReady) return;
     window.BawiboAudio.rpsSelect();
     myRematchReady = true;
-    ui.updateMultiPostTimer(postLeft, true);
+    ui.updateMultiPostState(myRematchReady, oppRematchReady);
     sendRoomEvent({
       type: 'rematch_ready',
       fromClientId: clientId,
@@ -712,13 +826,13 @@ window.BawiboMulti = (() => {
       roundId
     });
     if (oppRematchReady) {
-      startNextRound();
+      returnToWaitingRoomForRematch();
     }
   }
 
   function chooseQuit() {
     if (state !== 'post_round') return;
-    window.BawiboAudio.rpsSelect();
+    window.BawiboAudio.click();
     sendRoomEvent({
       type: 'quit_normal',
       fromClientId: clientId,
@@ -728,19 +842,14 @@ window.BawiboMulti = (() => {
     returnToLobby();
   }
 
-  function startNextRound() {
-    if (state !== 'post_round') return;
-    roundId += 1;
-    startRound();
-  }
-
   function exitMidGameByUser() {
-    // Clicking '나가기' during an active game counts as leaving mid-game -> 1 loss for leaver, 1 win for peer
-    if (state === 'playing' || state === 'post_round') {
-      window.BawiboStorage.recordResult(playerId, 'lose');
+    if (state === 'playing') {
+      applyAbruptLossOnce();
       sendAbruptLeaveSync();
       ui.toast('게임 중 나가기로 1패가 기록되었습니다.', 'error');
       returnToLobby();
+    } else if (state === 'post_round') {
+      chooseQuit();
     } else if (state === 'room_waiting') {
       leaveWaitingRoom(false);
     }
@@ -753,6 +862,7 @@ window.BawiboMulti = (() => {
     createRoom,
     joinRoom,
     renderRoomList,
+    guestSetReady,
     hostStartGame,
     leaveWaitingRoom,
     selectChoice,

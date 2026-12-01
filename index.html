@@ -171,7 +171,7 @@
         </div>
 
         <div id="room-countdown-box" class="room-countdown hidden">
-          <p>상대방이 입장했습니다! <strong id="room-auto-timer">30</strong>초 후 자동 시작됩니다.</p>
+          <p>준비 완료! <strong id="room-auto-timer">30</strong>초 후 자동 시작됩니다.</p>
         </div>
 
         <div id="room-waiting-msg" class="room-waiting-msg">
@@ -179,7 +179,8 @@
         </div>
 
         <div class="room-actions">
-          <button id="btn-room-start" class="btn btn-primary btn-lg hidden">게임 시작</button>
+          <button id="btn-room-ready" class="btn btn-secondary btn-lg hidden">게임 준비 완료</button>
+          <button id="btn-room-start" class="btn btn-primary btn-lg hidden" disabled>게임 시작</button>
         </div>
       </div>
     </section>
@@ -276,14 +277,14 @@
           <button id="btn-single-home" class="btn btn-secondary btn-lg">메인 메뉴로 돌아가기</button>
         </div>
 
-        <!-- Multiplayer: Rematch / Quit Menu (10s auto-continue) -->
+        <!-- Multiplayer: Rematch / Return to Lobby Menu -->
         <div id="multi-post-menu" class="post-action-menu hidden">
           <div class="multi-post-prompt">
-            <span id="multi-post-status">계속하시겠습니까? (<strong id="multi-post-timer">10</strong>초 후 자동 시작)</span>
+            <span id="multi-post-status">재대결 또는 대기실로 돌아가기를 선택해 주세요.</span>
           </div>
           <div class="multi-post-buttons">
-            <button id="btn-multi-rematch" class="btn btn-primary btn-lg">다시하기</button>
-            <button id="btn-multi-quit" class="btn btn-danger btn-lg">그만하기</button>
+            <button id="btn-multi-rematch" class="btn btn-primary btn-lg">재대결</button>
+            <button id="btn-multi-quit" class="btn btn-secondary btn-lg">대기실로 돌아가기</button>
           </div>
         </div>
       </footer>
