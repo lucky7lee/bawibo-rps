@@ -373,58 +373,75 @@
 
   // ==================== FIREWORKS / CONFETTI ====================
   function startCelebration() {
+    stopCelebration();
     celebrationCanvas.classList.remove('hidden');
     const ctx = celebrationCanvas.getContext('2d');
     let w = celebrationCanvas.width = window.innerWidth;
     let h = celebrationCanvas.height = window.innerHeight;
 
     const particles = [];
-    const colors = ['#ffd43b', '#ff5c7a', '#2ee59d', '#5b7cfa', '#ff922b', '#ffffff'];
+    const colors = ['#ffd43b', '#ff5c7a', '#2ee59d', '#5b7cfa', '#ff922b', '#ffffff', '#da77f2'];
 
     function spawnBurst(playSound = false) {
-      const cx = Math.random() * w * 0.8 + w * 0.1;
-      const cy = Math.random() * h * 0.45 + h * 0.1;
+      w = celebrationCanvas.width = window.innerWidth;
+      h = celebrationCanvas.height = window.innerHeight;
+      const cx = Math.random() * w * 0.78 + w * 0.11;
+      const cy = Math.random() * h * 0.42 + h * 0.1;
       const color = colors[Math.floor(Math.random() * colors.length)];
       if (playSound) window.BawiboAudio.fireworkPop();
-      for (let i = 0; i < 56; i++) {
-        const angle = (Math.PI * 2 * i) / 56 + Math.random() * 0.15;
-        const speed = 2.2 + Math.random() * 6.5;
+      for (let i = 0; i < 60; i++) {
+        const angle = (Math.PI * 2 * i) / 60 + Math.random() * 0.16;
+        const speed = 2.4 + Math.random() * 6.8;
+        const isConfetti = i % 3 === 0;
         particles.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
+          vy: Math.sin(angle) * speed - (isConfetti ? 1.2 : 0),
           alpha: 1,
-          size: 2.5 + Math.random() * 3.5,
-          color: i % 5 === 0 ? '#ffffff' : color
+          size: isConfetti ? 5 + Math.random() * 4 : 2.5 + Math.random() * 3.5,
+          color: i % 5 === 0 ? '#ffffff' : color,
+          isConfetti,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24
         });
       }
     }
 
     spawnBurst(false);
     setTimeout(() => { if (celebrationAnimId) spawnBurst(true); }, 250);
+    setTimeout(() => { if (celebrationAnimId) spawnBurst(false); }, 550);
     let frame = 0;
     const loop = () => {
       frame += 1;
-      if (frame % 26 === 0) spawnBurst(frame % 52 === 0);
+      if (frame % 24 === 0) spawnBurst(frame % 48 === 0);
       ctx.clearRect(0, 0, w, h);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.08;
-        p.alpha -= 0.015;
+        p.vy += p.isConfetti ? 0.06 : 0.085;
+        p.vx *= 0.99;
+        p.alpha -= p.isConfetti ? 0.011 : 0.015;
+        p.rot += p.vRot;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
         }
+        ctx.save();
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.isConfetti) {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
       celebrationAnimId = requestAnimationFrame(loop);
     };
     celebrationAnimId = requestAnimationFrame(loop);
