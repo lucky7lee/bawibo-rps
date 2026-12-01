@@ -228,7 +228,7 @@ window.BawiboSingle = (() => {
         ? `10초 초과 패배 (${lostAt}연승 실패) · ${hpMsg}`
         : `${lostAt}연승 도전 실패 · ${hpMsg}`;
 
-      ui.showResult('lose', '패배 (-1 HP)', '연승 초기화', subMsg);
+      ui.showResult('lose', '패배', '연승 초기화', subMsg);
       currentStreak = 0;
       updateTopBar();
       ui.showBottomMenu('single-lose', { hpZero: updatedStats.hp <= 0 });
