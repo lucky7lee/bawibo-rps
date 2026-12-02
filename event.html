@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[2026년 연말기념] 유아부 가위바위보 최강자전 이벤트 안내</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #151c33;
+      --card-2: #1c2645;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f4f7ff;
+      --muted: #b6c2e2;
+      --gold: #ffd43b;
+      --accent: #5b7cfa;
+      --green: #20c997;
+      --orange: #ff922b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at top center, #1b254b 0%, var(--bg) 70%);
+      color: var(--text);
+      line-height: 1.72;
+      padding: 20px 14px 48px;
+      min-height: 100dvh;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      background: linear-gradient(160deg, rgba(28, 38, 69, 0.96), rgba(18, 25, 48, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-title {
+      font-size: clamp(1.25rem, 4.2vw, 1.75rem);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .rps-icons {
+      font-size: 1.65rem;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+
+    .intro-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .intro-box p + p {
+      margin-top: 8px;
+    }
+
+    .section-card {
+      background: rgba(11, 16, 32, 0.48);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: clamp(1.08rem, 3.6vw, 1.3rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+
+    .section-title.ev1 { color: #ffa94d; }
+    .section-title.ev2 { color: var(--gold); }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.97rem;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+      margin: 24px 0;
+    }
+
+    .sub-lead {
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .gift-highlight {
+      background: rgba(255, 212, 59, 0.1);
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      color: #ffe066;
+      font-size: 0.96rem;
+    }
+
+    .block-heading {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #74c0fc;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .sub-heading {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #63e6be;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .body-p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .body-p strong {
+      color: var(--text);
+    }
+
+    .group-list {
+      list-style: none;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.94rem;
+    }
+
+    .survey-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+
+    .closing-box {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(91, 124, 250, 0.16), rgba(32, 201, 151, 0.14));
+      border: 1px solid rgba(91, 124, 250, 0.35);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 22px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.65;
+    }
+
+    .cta-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #5b7cfa 0%, #4263eb 100%);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.02rem;
+      padding: 14px 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(66, 99, 235, 0.38);
+      transition: transform 0.15s ease;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px 10px 32px; }
+      .container { padding: 20px 15px; border-radius: 18px; }
+      .section-card { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="hero-title">📢 [2026년 연말기념 유아부 가위바위보 최강자전 이벤트 개최]</h1>
+    <div class="rps-icons" aria-hidden="true">✌️ ✊ 🖐️</div>
+
+    <section class="intro-box">
+      <p>오목과 성경 퀴즈 2연패의 늪에서 절치부심 끝에 제가 소리없이 돌아왔습니다.</p>
+      <p>7일간 식음을 전폐하고 패배 원인을 분석해 보니, 제 잘못이 아니라 저를 너무 귀하게 키운 세상의 잘못이었습니다.</p>
+      <p>이에 철저한 준비 끝에 실력과 운을 모두 겨루는 가위바위보 최강자전을 엽니다!</p>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title ev1">🔥 [이벤트 1] 가위바위보 7연승 도전 : 지금 바로 도전하세요!</h2>
+      <ul class="check-list">
+        <li><span>✔️</span><span><strong>대상 :</strong> 이 글을 보는 모든 분 및 지인 (지금부터 기한 제한 없음)</span></li>
+        <li><span>✔️</span><span><strong>미션 :</strong> 싱글게임 7연승 달성 (1/127 확률!)</span></li>
+        <li><span>✔️</span><span><strong>인증 :</strong> 7연승 축하 메시지 캡처 후 제출</span></li>
+        <li><span>🎁</span><span><strong>상품 :</strong> 아주 그냥 어마무시한 상품 + 제주도 무제한 Walking PASS 티켓</span></li>
+      </ul>
+    </section>
+
+    <hr class="divider" />
+
+    <section class="section-card">
+      <h2 class="section-title ev2">🏆 [이벤트 2] 가위바위보 최강자전 개최에 대한 여론조사</h2>
+      <p class="sub-lead">유아부 모든 선생님(&amp;전도사님)이 함께하는 대회 개최 찬반 여론 조사입니다!</p>
+      <div class="gift-highlight">
+        🎁 상품 : 진짜 어마무시한 상품(이벤트1의 5배 상품! 논은 다 팔았고, 산을 팔아 마련)
+      </div>
+
+      <h3 class="block-heading">1. 진행 방식(가진행안, 실제는 대회운영위원들이 대회방식 결정 및 진행)</h3>
+
+      <h4 class="sub-heading">1) 온라인 예선 (총 8개 조 / 온라인 멀티게임 단판 or 3판 2승)</h4>
+      <p class="body-p">
+        대회운영위원이 각 조에 청년 선생님 1인씩 배치해 구성합니다. 대회운영위원이 1조, 2조에 들어가시면 조우승에 유리합니다.
+      </p>
+      <p class="body-p">
+        개인적으로 오목과 성경 퀴즈 우승으로 저에게 막대한 경제적 손실을 입힌 호범, 재윤, 지훈 선생님 3분이 운영위원이 되어 주시면 좋겠습니다.
+      </p>
+
+      <ul class="group-list">
+        <li>• 1조 : 청년 1인 + 전도사님 (조우승 유리)</li>
+        <li>• 2조 : 청년 1인 + 전·현 부장선생님 (조우승 유리)</li>
+        <li>• 3조 : 청년 1인 + 임원 선생님들</li>
+        <li>• 4조 : 청년 1인 + 부부 2분 모두 유아부 선생님들</li>
+        <li>• 5~8조 : 청년 1인 + 다양한 세대별 선생님 전원(조별 다양한 세대 구성)</li>
+      </ul>
+
+      <h4 class="sub-heading">2) 오프라인 본선 (8강~결승) : 단판 or 3판 2승</h4>
+      <p class="body-p">각 조 우승자 8인이 유아부 선생님 행사 현장에서 최종 승부를 가립니다!</p>
+      <p class="body-p">
+        그리고, 우승자는 주최자가 자비로 마련한 <strong>“진짜 어마무시한 상품(이벤트1의 5배 가치 상품)+전국 무제한 Walking PASS 티켓”</strong>을 가져 가세요~
+      </p>
+
+      <h3 class="block-heading">2. 주최자가 기대하는 아름다운 여론조사 결과</h3>
+      <div class="survey-item">
+        <strong>1) 대외적으로 아름다운 그림(대회 찬성) :</strong> (혹시나 실제는 그렇지 않더라도) 대외적으로 화기애애하고 단결력 넘치는 유아부 이미지 구축!
+      </div>
+      <div class="survey-item">
+        <strong>2) 주최자에게 가장 아름다운 그림(대회 무산) :</strong> 유아부를 위해 항상 애쓰는 주최자가 거대한 반발, 격렬한 반대, 무관심에 눈물로 좌절하면서 대회 무산! ① 주최자는 고귀한 희생 이미지 획득으로 이미지 급상승 ② 우승 상품값 절약 ③ 귀찮은 일 생략의 일거삼득(일석삼조) 달성!
+      </div>
+    </section>
+
+    <div class="closing-box">
+      가위바위보 7연승 도전(이벤트1)과 여론조사(이벤트2)에<br />
+      많은 관심과 참여(투표에서 격렬한 반대) 부탁드립니다! 🙇‍♂️
+    </div>
+
+    <div class="cta-wrap">
+      <a href="index.html" class="cta-btn">🎮 가위바위보 게임 바로 하기</a>
+    </div>
+
+    <footer class="footer">영은교회 유아부 @ 2026</footer>
+  </main>
+</body>
+</html>
